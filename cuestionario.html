@@ -6,90 +6,76 @@
 <title>Cuestionario | ES Informática</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
-:root{--bg:#f4f7f5;--card:#fff;--tx:#1b2a22;--mu:#5b6b62;--ac:#1d7a46;--acx:#fff;--nob:#c0392b;--bd:#d5ded8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121a15;--card:#1c2822;--tx:#e8f0eb;--mu:#9fb0a6;--ac:#43b878;--acx:#08140d;--nob:#ef7b70;--bd:#33443a}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#121a15;--card:#1c2822;--tx:#e8f0eb;--mu:#9fb0a6;--ac:#43b878;--acx:#08140d;--nob:#ef7b70;--bd:#33443a}
+:root{--bg:#f4f7f5;--card:#fff;--tx:#1b2a22;--mu:#5b6b62;--ac:#1d7a46;--acx:#fff;--ok:#d9f2e3;--nob:#c0392b;--bd:#d5ded8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121a15;--card:#1c2822;--tx:#e8f0eb;--mu:#9fb0a6;--ac:#43b878;--acx:#08140d;--ok:#1d4a30;--nob:#ef7b70;--bd:#33443a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121a15;--card:#1c2822;--tx:#e8f0eb;--mu:#9fb0a6;--ac:#43b878;--acx:#08140d;--ok:#1d4a30;--nob:#ef7b70;--bd:#33443a}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:620px;margin:0 auto;padding:16px}
 h1{font-size:1.4rem;margin:8px 0 4px}
 p.s{color:var(--mu);margin:0 0 16px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
-label{display:block;font-weight:600;margin-bottom:6px}
-input,textarea{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
-textarea{min-height:110px;resize:vertical}
+input[type=password]{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
 button{font:inherit;cursor:pointer}
 .btn{display:block;width:100%;background:var(--ac);color:var(--acx);border:0;border-radius:12px;padding:14px;font-weight:600;text-align:center;margin-top:12px}
 .btn:disabled{opacity:.6}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--mu);margin-bottom:8px}.top a{color:var(--ac)}
 .err{color:var(--nob);margin:8px 0 0;min-height:1.2em}
-h2{font-size:1.1rem;margin:20px 0 8px}.sit{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.q{font-weight:600;margin:0 0 8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--bd);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
+.opt input{margin-top:4px;accent-color:var(--ac)}
+.opt:has(input:checked){background:var(--ok);border-color:var(--ac)}
+.big{font-size:2.8rem;font-weight:700;text-align:center;margin:8px 0}
 </style>
 </head>
 <body>
 <main><div class="top"><strong>ES Informática</strong><a href="index.html">Volver al sitio</a></div><div id="app"></div></main>
 <script>
-// ===== CONFIGURACIÓN: editá esta parte =====
-var TITULO="Funciones anidadas: cuestionario de la clase";
-var SECCIONES=[
-{titulo:"Actividad 1. Entendemos las funciones anidadas",etiqueta:"Ejemplo",intro:"Las notas de un alumno son Matemática 8, Informática 6 y Lengua 7, en las celdas B2 a B4. Usamos la fórmula =SI(PROMEDIO(B2:B4)>=6;\"Aprobado\";\"Desaprobado\")",preguntas:[
-"¿Qué es una función anidada? Explicalo con tus palabras.",
-"¿Para qué sirven? Nombrá una situación en la que las usarías.",
-"En la fórmula del ejemplo, ¿qué función se calcula primero y por qué?",
-"Con esas notas, ¿qué resultado muestra la fórmula? Explicá cómo llegaste a la respuesta.",
-"¿Qué hace la fórmula =SUMA(A1:A5)*2?"]},
-{titulo:"Actividad 2. Analizamos las planillas de la clase",etiqueta:"Planillas",intro:"Trabajamos con una planilla de sueldos según título y experiencia, una de categorías según la edad y una de resultados de un campeonato de fútbol.",preguntas:[
-"Para clasificar la edad usamos =SI(A2<=12;\"INFANTILES\";SI(A2<=17;\"JUVENILES\";\"ADULTOS\")). ¿Qué categoría le toca a una persona de 15 años y a una de 25? Explicá por qué.",
-"En el campeonato hay que mostrar \"Ganó\", \"Empató\" o \"Perdió\" comparando los goles del grupo 1 con los del grupo 2. Contá con tus palabras cómo armarías la fórmula.",
-"En la planilla de empleados el sueldo depende del título y de la experiencia. ¿Por qué hace falta usar la función Y dentro del SI?",
-"¿Qué fue lo que más te costó de las funciones anidadas y cómo lo resolviste?"]}
-];
-var CODIGOS=["excel2026"];
-var URL_REGISTRO="https://script.google.com/macros/s/AKfycbyzazT9Of8LvB-B6wGtXmkOaMxWFxq5TM7-g48Grcw__ILT_GDpNTikeaVpW7yk4cw/exec";
-// ===========================================
-var app=document.getElementById("app"),TOTAL=0;
-SECCIONES.forEach(function(sc){TOTAL+=sc.preguntas.length});
+// ===== CONFIGURACIÓN =====
+var TITULO="Cuestionario de Informática Básica";
+var URL_API=https://script.google.com/macros/s/AKfycbw6uaCT0mvFmWRtollixip5_kPQMBuNOnObSJ1tzPavMO0HBdYjmE7UXTg9Ee6Wte0H/exec;
+// =========================
+var app=document.getElementById("app"),DNI="",TOTAL=0;
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-function nz(t){return t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"").toLowerCase()}
-function getB(){try{return JSON.parse(sessionStorage.getItem("esinf_borrador2")||"{}")}catch(e){return {}}}
-function setB(o){try{sessionStorage.setItem("esinf_borrador2",JSON.stringify(o))}catch(e){}}
+function llamar(d){return fetch(URL_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(function(r){return r.json()})}
 function gate(){
- app.innerHTML='<h1>Zona de alumnos</h1><p class="s">Ingresá el código que te dio el profesor.</p><div class="card"><input id="cod" placeholder="Código de acceso" autocomplete="off" autocapitalize="none"><p class="err" id="er"></p><button class="btn" id="ok">Entrar</button></div>';
- function check(){var v=nz(document.getElementById("cod").value);
-  if(CODIGOS.some(function(c){return nz(c)===v})){try{sessionStorage.setItem("esinf_ok","1")}catch(e){}form()}
-  else document.getElementById("er").textContent="Código incorrecto. Revisalo e intentá de nuevo."}
- document.getElementById("ok").onclick=check;
- document.getElementById("cod").onkeydown=function(e){if(e.key==="Enter")check()};
+ app.innerHTML='<h1>'+esc(TITULO)+'</h1><p class="s">Ingresá tu número de DNI, sin puntos. Solo tenés un intento.</p><div class="card"><input id="dni" type="password" inputmode="numeric" placeholder="DNI" autocomplete="off"><p class="err" id="er"></p><button class="btn" id="ok">Ingresar</button></div>';
+ var btn=document.getElementById("ok"),er=document.getElementById("er");
+ function entrar(){
+  DNI=document.getElementById("dni").value.replace(/\D/g,"");er.textContent="";
+  btn.disabled=true;btn.textContent="Verificando…";
+  llamar({accion:"login",dni:DNI}).then(function(r){
+   if(!r.ok){er.textContent=r.msg;return}
+   form(r);
+  }).catch(function(){er.textContent="No se pudo conectar. Revisá tu conexión e intentá de nuevo."})
+  .then(function(){btn.disabled=false;btn.textContent="Ingresar"});
+ }
+ btn.onclick=entrar;
+ document.getElementById("dni").onkeydown=function(e){if(e.key==="Enter")entrar()};
 }
-function form(){
- var b=getB(),g=0,h='<h1>'+esc(TITULO)+'</h1><p class="s">Contestá con tus propias palabras. Tus respuestas las recibe el profesor.</p><div class="card"><label for="nom">Nombre y apellido</label><input id="nom" value="'+esc(b.nombre||"")+'" autocomplete="name"></div>';
- SECCIONES.forEach(function(sc){
-  h+='<h2>'+esc(sc.titulo)+'</h2>';
-  if(sc.intro)h+='<div class="sit"><strong>'+esc(sc.etiqueta||"Situación")+':</strong> '+esc(sc.intro)+'</div>';
-  sc.preguntas.forEach(function(q,k){h+='<div class="card"><label for="r'+g+'">'+(k+1)+'. '+esc(q)+'</label><textarea id="r'+g+'">'+esc((b.r&&b.r[g])||"")+'</textarea></div>';g++});
+function form(r){
+ TOTAL=r.preguntas.length;
+ var h='<h1>'+esc(TITULO)+'</h1><p class="s">Hola, <strong>'+esc(r.nombre)+'</strong>. Marcá una opción en cada pregunta y enviá al final.</p>';
+ r.preguntas.forEach(function(p,i){
+  h+='<div class="card"><p class="q">'+(i+1)+'. '+esc(p.q)+'</p>';
+  p.o.forEach(function(t,j){h+='<label class="opt"><input type="radio" name="p'+i+'" value="'+j+'"><span>'+"ABCD"[j]+") "+esc(t)+'</span></label>'});
+  h+='</div>';
  });
  h+='<p class="err" id="er"></p><button class="btn" id="env">Enviar mis respuestas</button>';
  app.innerHTML=h;
- function guardar(){var o={nombre:document.getElementById("nom").value,r:[]};for(var k=0;k<TOTAL;k++)o.r.push(document.getElementById("r"+k).value);setB(o)}
- app.querySelectorAll("input,textarea").forEach(function(el){el.addEventListener("input",guardar)});
  document.getElementById("env").onclick=enviar;
 }
 function enviar(){
- var er=document.getElementById("er"),nombre=document.getElementById("nom").value.trim(),g=0,vacia=false,txt=[];
- SECCIONES.forEach(function(sc){
-  var t=sc.titulo.toUpperCase();if(sc.intro)t+="\n"+(sc.etiqueta||"Situación")+": "+sc.intro;
-  txt.push(t);
-  sc.preguntas.forEach(function(q,k){var r=document.getElementById("r"+g).value.trim();if(!r)vacia=true;txt.push((k+1)+". "+q+"\n"+r);g++});
- });
- if(!nombre){er.textContent="Escribí tu nombre y apellido.";return}
- if(vacia){er.textContent="Contestá todas las preguntas antes de enviar.";return}
- var btn=document.getElementById("env");btn.disabled=true;btn.textContent="Enviando…";er.textContent="";
- fetch(URL_REGISTRO,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tipo:"cuestionario",titulo:TITULO,nombre:nombre,respuestas:txt.join("\n\n")})})
- .then(function(){setB({});app.innerHTML='<div class="card"><h1 style="text-align:center">¡Gracias, '+esc(nombre)+'!</h1><p class="s" style="text-align:center">Tus respuestas fueron enviadas al profesor.</p></div>'})
- .catch(function(){btn.disabled=false;btn.textContent="Enviar mis respuestas";er.textContent="No se pudo enviar. Revisá tu conexión e intentá de nuevo. Tus respuestas siguen guardadas."});
+ var er=document.getElementById("er"),btn=document.getElementById("env"),resp=[],falta=0;
+ for(var i=0;i<TOTAL;i++){var s=document.querySelector('input[name="p'+i+'"]:checked');resp.push(s?parseInt(s.value):null);if(!s)falta++}
+ if(falta&&!confirm("Te faltan "+falta+" pregunta(s) sin responder. ¿Enviar igual?"))return;
+ btn.disabled=true;btn.textContent="Enviando…";er.textContent="";
+ llamar({accion:"enviar",dni:DNI,respuestas:resp}).then(function(r){
+  if(!r.ok){er.textContent=r.msg;btn.disabled=false;btn.textContent="Enviar mis respuestas";return}
+  app.innerHTML='<div class="card"><h1 style="text-align:center">¡Cuestionario enviado!</h1><div class="big">'+r.nota+' / 10</div><p class="s" style="text-align:center">Respuestas correctas: '+r.bien+' de '+r.total+' — '+esc(r.estado)+'</p></div>';
+ }).catch(function(){er.textContent="No se pudo enviar. No cierres la página e intentá de nuevo.";btn.disabled=false;btn.textContent="Enviar mis respuestas"});
 }
-var okAcc=false;try{okAcc=sessionStorage.getItem("esinf_ok")==="1"}catch(e){}
-if(okAcc)form();else gate();
+gate();
 </script>
 </body>
 </html>
