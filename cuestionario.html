@@ -22,6 +22,7 @@ button{font:inherit;cursor:pointer}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--mu);margin-bottom:8px}.top a{color:var(--ac)}
 .err{color:var(--nob);margin:8px 0 0;min-height:1.2em}
 .q{font-weight:600;margin:0 0 8px}
+.card input+input{margin-top:10px}
 textarea{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);resize:vertical}
 .opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--bd);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
 .opt input{margin-top:4px;accent-color:var(--ac)}
@@ -34,25 +35,25 @@ textarea{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radiu
 <script>
 // ===== CONFIGURACIÓN =====
 var TITULO="Cuestionario de Informática Básica";
-var URL_API="https://script.google.com/macros/s/AKfycbw6uaCT0mvFmWRtollixip5_kPQMBuNOnObSJ1tzPavMO0HBdYjmE7UXTg9Ee6Wte0H/exec";
+var URL_API="PEGAR_AQUI_LA_URL_DE_APPS_SCRIPT";
 // =========================
-var app=document.getElementById("app"),DNI="",TOTAL=0,TIPOS=[];
+var app=document.getElementById("app"),DNI="",CLAVE="",TOTAL=0,TIPOS=[];
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function llamar(d){return fetch(URL_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(function(r){return r.json()})}
 function gate(){
- app.innerHTML='<h1>'+esc(TITULO)+'</h1><p class="s">Ingresá tu número de DNI, sin puntos. Solo tenés un intento.</p><div class="card"><input id="dni" type="password" inputmode="numeric" placeholder="DNI" autocomplete="off"><p class="err" id="er"></p><button class="btn" id="ok">Ingresar</button></div>';
+ app.innerHTML='<h1>'+esc(TITULO)+'</h1><p class="s">Ingresá tu número de DNI, sin puntos, y la contraseña que te dio el profesor. Solo tenés un intento.</p><div class="card"><input id="dni" type="password" inputmode="numeric" placeholder="DNI" autocomplete="off"><input id="clave" type="password" placeholder="Contraseña del examen" autocomplete="off"><p class="err" id="er"></p><button class="btn" id="ok">Ingresar</button></div>';
  var btn=document.getElementById("ok"),er=document.getElementById("er");
  function entrar(){
-  DNI=document.getElementById("dni").value.replace(/\D/g,"");er.textContent="";
+  DNI=document.getElementById("dni").value.replace(/\D/g,"");CLAVE=document.getElementById("clave").value;er.textContent="";
   btn.disabled=true;btn.textContent="Verificando…";
-  llamar({accion:"login",dni:DNI}).then(function(r){
+  llamar({accion:"login",dni:DNI,clave:CLAVE}).then(function(r){
    if(!r.ok){er.textContent=r.msg;return}
    form(r);
   }).catch(function(){er.textContent="No se pudo conectar. Revisá tu conexión e intentá de nuevo."})
   .then(function(){btn.disabled=false;btn.textContent="Ingresar"});
  }
  btn.onclick=entrar;
- document.getElementById("dni").onkeydown=function(e){if(e.key==="Enter")entrar()};
+ ["dni","clave"].forEach(function(id){document.getElementById(id).onkeydown=function(e){if(e.key==="Enter")entrar()}});
 }
 function form(r){
  TOTAL=r.preguntas.length;TIPOS=r.preguntas.map(function(p){return p.t});
@@ -76,7 +77,7 @@ function enviar(){
  }
  if(falta&&!confirm("Te faltan "+falta+" pregunta(s) sin responder. ¿Enviar igual?"))return;
  btn.disabled=true;btn.textContent="Enviando…";er.textContent="";
- llamar({accion:"enviar",dni:DNI,respuestas:resp}).then(function(r){
+ llamar({accion:"enviar",dni:DNI,clave:CLAVE,respuestas:resp}).then(function(r){
   if(!r.ok){er.textContent=r.msg;btn.disabled=false;btn.textContent="Enviar mis respuestas";return}
   app.innerHTML='<div class="card"><h1 style="text-align:center">¡Cuestionario enviado!</h1><div class="big">'+r.nota+' / 10</div><p class="s" style="text-align:center">Respuestas correctas: '+r.bien+' de '+r.total+' — '+esc(r.estado)+'</p></div>';
  }).catch(function(){er.textContent="No se pudo enviar. No cierres la página e intentá de nuevo.";btn.disabled=false;btn.textContent="Enviar mis respuestas"});
