@@ -37,7 +37,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radiu
 var TITULO="Cuestionario de Informática Básica";
 var URL_API="https://script.google.com/macros/s/AKfycbw6uaCT0mvFmWRtollixip5_kPQMBuNOnObSJ1tzPavMO0HBdYjmE7UXTg9Ee6Wte0H/exec";
 // =========================
-var app=document.getElementById("app"),DNI="",CLAVE="",TOTAL=0,TIPOS=[];
+var app=document.getElementById("app"),DNI="",CLAVE="",TOTAL=0,TIPOS=[],IDS=[];
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function llamar(d){return fetch(URL_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(function(r){return r.json()})}
 function gate(){
@@ -56,13 +56,13 @@ function gate(){
  ["dni","clave"].forEach(function(id){document.getElementById(id).onkeydown=function(e){if(e.key==="Enter")entrar()}});
 }
 function form(r){
- TOTAL=r.preguntas.length;TIPOS=r.preguntas.map(function(p){return p.t});
+ TOTAL=r.preguntas.length;TIPOS=r.preguntas.map(function(p){return p.t});IDS=r.preguntas.map(function(p){return p.id});
  var h='<h1>'+esc(TITULO)+'</h1><p class="s">Hola, <strong>'+esc(r.nombre)+'</strong>. Marcá una opción en cada pregunta y enviá al final.</p>';
  r.preguntas.forEach(function(p,i){
   h+='<div class="card"><p class="q">'+(i+1)+'. '+esc(p.q)+'</p>';
   if(p.img)h+='<img src="'+esc(p.img)+'" alt="Imagen de la pregunta '+(i+1)+'" style="max-width:100%;border-radius:10px;margin:0 0 8px">';
   if(p.t==="texto")h+='<textarea id="tx'+i+'" rows="3" placeholder="Escribí tu respuesta acá"></textarea>';
-  else p.o.forEach(function(t,j){h+='<label class="opt"><input type="radio" name="p'+i+'" value="'+j+'"><span>'+"ABCD"[j]+") "+esc(t)+'</span></label>'});
+  else p.o.forEach(function(o,j){h+='<label class="opt"><input type="radio" name="p'+i+'" value="'+o.k+'"><span>'+"ABCD"[j]+") "+esc(o.t)+'</span></label>'});
   h+='</div>';
  });
  h+='<p class="err" id="er"></p><button class="btn" id="env">Enviar mis respuestas</button>';
@@ -70,10 +70,10 @@ function form(r){
  document.getElementById("env").onclick=enviar;
 }
 function enviar(){
- var er=document.getElementById("er"),btn=document.getElementById("env"),resp=[],falta=0;
+ var er=document.getElementById("er"),btn=document.getElementById("env"),resp={},falta=0;
  for(var i=0;i<TOTAL;i++){
-  if(TIPOS[i]==="texto"){var t=document.getElementById("tx"+i).value.trim();resp.push(t||null);if(!t)falta++}
-  else{var s=document.querySelector('input[name="p'+i+'"]:checked');resp.push(s?parseInt(s.value):null);if(!s)falta++}
+  if(TIPOS[i]==="texto"){var t=document.getElementById("tx"+i).value.trim();resp[IDS[i]]=t||null;if(!t)falta++}
+  else{var s=document.querySelector('input[name="p'+i+'"]:checked');resp[IDS[i]]=s?parseInt(s.value):null;if(!s)falta++}
  }
  if(falta&&!confirm("Te faltan "+falta+" pregunta(s) sin responder. ¿Enviar igual?"))return;
  btn.disabled=true;btn.textContent="Enviando…";er.textContent="";
