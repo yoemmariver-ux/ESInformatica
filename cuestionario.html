@@ -22,6 +22,10 @@ button{font:inherit;cursor:pointer}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--mu);margin-bottom:8px}.top a{color:var(--ac)}
 .err{color:var(--nob);margin:8px 0 0;min-height:1.2em}
 .q{font-weight:600;margin:0 0 8px}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin-bottom:12px}
+#barra{height:100%;background:var(--ac);width:100%;transition:width .25s linear}
+#barra.rojo{background:var(--nob)}
+.oculto{display:none}
 .card input+input{margin-top:10px}
 textarea{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);resize:vertical}
 .opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--bd);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
@@ -37,7 +41,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radiu
 var TITULO="Cuestionario de Informática Básica";
 var URL_API="https://script.google.com/macros/s/AKfycbw6uaCT0mvFmWRtollixip5_kPQMBuNOnObSJ1tzPavMO0HBdYjmE7UXTg9Ee6Wte0H/exec";
 // =========================
-var app=document.getElementById("app"),DNI="",CLAVE="",TOTAL=0,TIPOS=[],IDS=[];
+var app=document.getElementById("app"),DNI="",CLAVE="",DATA=null,idx=0,resp={},timer=null;
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function llamar(d){return fetch(URL_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(function(r){return r.json()})}
 function gate(){
@@ -48,39 +52,53 @@ function gate(){
   btn.disabled=true;btn.textContent="Verificando…";
   llamar({accion:"login",dni:DNI,clave:CLAVE}).then(function(r){
    if(!r.ok){er.textContent=r.msg;return}
-   form(r);
+   DATA=r;intro();
   }).catch(function(){er.textContent="No se pudo conectar. Revisá tu conexión e intentá de nuevo."})
   .then(function(){btn.disabled=false;btn.textContent="Ingresar"});
  }
  btn.onclick=entrar;
  ["dni","clave"].forEach(function(id){document.getElementById(id).onkeydown=function(e){if(e.key==="Enter")entrar()}});
 }
-function form(r){
- TOTAL=r.preguntas.length;TIPOS=r.preguntas.map(function(p){return p.t});IDS=r.preguntas.map(function(p){return p.id});
- var h='<h1>'+esc(TITULO)+'</h1><p class="s">Hola, <strong>'+esc(r.nombre)+'</strong>. Marcá una opción en cada pregunta y enviá al final.</p>';
- r.preguntas.forEach(function(p,i){
-  h+='<div class="card"><p class="q">'+(i+1)+'. '+esc(p.q)+'</p>';
-  if(p.img)h+='<img src="'+esc(p.img)+'" alt="Imagen de la pregunta '+(i+1)+'" style="max-width:100%;border-radius:10px;margin:0 0 8px">';
-  if(p.t==="texto")h+='<textarea id="tx'+i+'" rows="3" placeholder="Escribí tu respuesta acá"></textarea>';
-  else p.o.forEach(function(o,j){h+='<label class="opt"><input type="radio" name="p'+i+'" value="'+o.k+'"><span>'+"ABCD"[j]+") "+esc(o.t)+'</span></label>'});
-  h+='</div>';
- });
- h+='<p class="err" id="er"></p><button class="btn" id="env">Enviar mis respuestas</button>';
+function intro(){
+ app.innerHTML='<h1>'+esc(TITULO)+'</h1><div class="card"><p>Hola, <strong>'+esc(DATA.nombre)+'</strong>.</p><p>Son <strong>'+DATA.preguntas.length+' preguntas</strong>, de a una por pantalla. Cada una tiene un <strong>tiempo límite</strong>: cuando se termina, pasa sola a la siguiente. <strong>No se puede volver atrás.</strong></p><p class="s">No actualices ni cierres la página mientras rendís.</p><button class="btn" id="go">Comenzar</button></div>';
+ document.getElementById("go").onclick=function(){idx=0;resp={};mostrar()};
+}
+function mostrar(){
+ clearInterval(timer);
+ var p=DATA.preguntas[idx],total=DATA.preguntas.length,ultima=idx===total-1;
+ var h='<div class="top"><strong>Pregunta '+(idx+1)+' de '+total+'</strong><span id="seg"></span></div><div class="bar"><div id="barra"></div></div><div class="card"><p class="q">'+esc(p.q)+'</p>';
+ if(p.img)h+='<img src="'+esc(p.img)+'" alt="Imagen de la pregunta" style="max-width:100%;border-radius:10px;margin:0 0 8px">';
+ if(p.t==="texto")h+='<textarea id="tx" rows="3" placeholder="Escribí tu respuesta acá"></textarea>';
+ else p.o.forEach(function(o,j){h+='<label class="opt"><input type="radio" name="op" value="'+o.k+'"><span>'+"ABCD"[j]+") "+esc(o.t)+'</span></label>'});
+ h+='</div><button class="btn" id="sig">'+(ultima?"Enviar mis respuestas":"Siguiente")+'</button>';
  app.innerHTML=h;
- document.getElementById("env").onclick=enviar;
+ document.getElementById("sig").onclick=siguiente;
+ var fin=Date.now()+p.s*1000,barra=document.getElementById("barra"),seg=document.getElementById("seg");
+ function tick(){
+  var r=Math.max(0,Math.ceil((fin-Date.now())/1000));
+  seg.textContent="Tiempo: "+r+" s";
+  barra.style.width=(r/p.s*100)+"%";
+  barra.className=r<=5?"rojo":"";
+  if(r<=0){clearInterval(timer);siguiente()}
+ }
+ tick();timer=setInterval(tick,250);
+}
+function guardar(){
+ var p=DATA.preguntas[idx];
+ if(p.t==="texto"){var t=document.getElementById("tx").value.trim();resp[p.id]=t||null}
+ else{var s=document.querySelector('input[name="op"]:checked');resp[p.id]=s?parseInt(s.value):null}
+}
+function siguiente(){
+ clearInterval(timer);guardar();
+ if(idx<DATA.preguntas.length-1){idx++;mostrar()}else enviar();
 }
 function enviar(){
- var er=document.getElementById("er"),btn=document.getElementById("env"),resp={},falta=0;
- for(var i=0;i<TOTAL;i++){
-  if(TIPOS[i]==="texto"){var t=document.getElementById("tx"+i).value.trim();resp[IDS[i]]=t||null;if(!t)falta++}
-  else{var s=document.querySelector('input[name="p'+i+'"]:checked');resp[IDS[i]]=s?parseInt(s.value):null;if(!s)falta++}
- }
- if(falta&&!confirm("Te faltan "+falta+" pregunta(s) sin responder. ¿Enviar igual?"))return;
- btn.disabled=true;btn.textContent="Enviando…";er.textContent="";
+ app.innerHTML='<div class="card"><p class="s" style="text-align:center">Enviando tus respuestas…</p><p class="err" id="er" style="text-align:center"></p><button class="btn oculto" id="re">Reintentar envío</button></div>';
+ var er=document.getElementById("er"),re=document.getElementById("re");
  llamar({accion:"enviar",dni:DNI,clave:CLAVE,respuestas:resp}).then(function(r){
-  if(!r.ok){er.textContent=r.msg;btn.disabled=false;btn.textContent="Enviar mis respuestas";return}
+  if(!r.ok){er.textContent=r.msg;return}
   app.innerHTML='<div class="card"><h1 style="text-align:center">¡Cuestionario enviado!</h1><div class="big">'+r.nota+' / 10</div><p class="s" style="text-align:center">Respuestas correctas: '+r.bien+' de '+r.total+' — '+esc(r.estado)+'</p></div>';
- }).catch(function(){er.textContent="No se pudo enviar. No cierres la página e intentá de nuevo.";btn.disabled=false;btn.textContent="Enviar mis respuestas"});
+ }).catch(function(){er.textContent="No se pudo enviar. No cierres la página.";re.classList.remove("oculto");re.onclick=enviar});
 }
 gate();
 </script>
