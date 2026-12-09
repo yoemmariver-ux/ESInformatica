@@ -41,23 +41,23 @@ textarea{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radiu
 var TITULO="Cuestionario de Informática Básica";
 var URL_API="https://script.google.com/macros/s/AKfycbw6uaCT0mvFmWRtollixip5_kPQMBuNOnObSJ1tzPavMO0HBdYjmE7UXTg9Ee6Wte0H/exec";
 // =========================
-var app=document.getElementById("app"),DNI="",CLAVE="",DATA=null,idx=0,resp={},timer=null;
+var app=document.getElementById("app"),DNI="",DATA=null,idx=0,resp={},timer=null;
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function llamar(d){return fetch(URL_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(function(r){return r.json()})}
 function gate(){
- app.innerHTML='<h1>'+esc(TITULO)+'</h1><p class="s">Ingresá tu número de DNI, sin puntos, y la contraseña que te dio el profesor. Solo tenés un intento.</p><div class="card"><input id="dni" type="password" inputmode="numeric" placeholder="DNI" autocomplete="off"><input id="clave" type="password" placeholder="Contraseña del examen" autocomplete="off"><p class="err" id="er"></p><button class="btn" id="ok">Ingresar</button></div>';
+ app.innerHTML='<h1>'+esc(TITULO)+'</h1><p class="s">Ingresá tu número de DNI, sin puntos. Solo tenés un intento.</p><div class="card"><input id="dni" type="password" inputmode="numeric" placeholder="DNI" autocomplete="off"><p class="err" id="er"></p><button class="btn" id="ok">Ingresar</button></div>';
  var btn=document.getElementById("ok"),er=document.getElementById("er");
  function entrar(){
-  DNI=document.getElementById("dni").value.replace(/\D/g,"");CLAVE=document.getElementById("clave").value;er.textContent="";
+  DNI=document.getElementById("dni").value.replace(/\D/g,"");er.textContent="";
   btn.disabled=true;btn.textContent="Verificando…";
-  llamar({accion:"login",dni:DNI,clave:CLAVE}).then(function(r){
+  llamar({accion:"login",dni:DNI}).then(function(r){
    if(!r.ok){er.textContent=r.msg;return}
    DATA=r;intro();
   }).catch(function(){er.textContent="No se pudo conectar. Revisá tu conexión e intentá de nuevo."})
   .then(function(){btn.disabled=false;btn.textContent="Ingresar"});
  }
  btn.onclick=entrar;
- ["dni","clave"].forEach(function(id){document.getElementById(id).onkeydown=function(e){if(e.key==="Enter")entrar()}});
+ document.getElementById("dni").onkeydown=function(e){if(e.key==="Enter")entrar()};
 }
 function intro(){
  app.innerHTML='<h1>'+esc(TITULO)+'</h1><div class="card"><p>Hola, <strong>'+esc(DATA.nombre)+'</strong>.</p><p>Son <strong>'+DATA.preguntas.length+' preguntas</strong>, de a una por pantalla. Cada una tiene un <strong>tiempo límite</strong>: cuando se termina, pasa sola a la siguiente. <strong>No se puede volver atrás.</strong></p><p class="s">No actualices ni cierres la página mientras rendís.</p><button class="btn" id="go">Comenzar</button></div>';
@@ -95,7 +95,7 @@ function siguiente(){
 function enviar(){
  app.innerHTML='<div class="card"><p class="s" style="text-align:center">Enviando tus respuestas…</p><p class="err" id="er" style="text-align:center"></p><button class="btn oculto" id="re">Reintentar envío</button></div>';
  var er=document.getElementById("er"),re=document.getElementById("re");
- llamar({accion:"enviar",dni:DNI,clave:CLAVE,respuestas:resp}).then(function(r){
+ llamar({accion:"enviar",dni:DNI,respuestas:resp}).then(function(r){
   if(!r.ok){er.textContent=r.msg;return}
   app.innerHTML='<div class="card"><h1 style="text-align:center">¡Cuestionario enviado!</h1><div class="big">'+r.nota+' / 10</div><p class="s" style="text-align:center">Respuestas correctas: '+r.bien+' de '+r.total+' — '+esc(r.estado)+'</p></div>';
  }).catch(function(){er.textContent="No se pudo enviar. No cierres la página.";re.classList.remove("oculto");re.onclick=enviar});
